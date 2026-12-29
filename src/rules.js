@@ -78,9 +78,10 @@ export const RULES = [
     fix: () => 'Add RegexOptions.CultureInvariant.',
     *find({ code }) {
       for (const m of matches(/\bRegexOptions\s*\.\s*IgnoreCase\b/g, code)) {
-        const from = Math.max(code.lastIndexOf(';', m.index), code.lastIndexOf('{', m.index)) + 1;
-        const to = code.indexOf(';', m.index);
-        if (!code.slice(from, to === -1 ? undefined : to).includes('CultureInvariant')) yield m;
+        // Look at the statement around it only.
+        const before = code.slice(Math.max(0, m.index - 1000), m.index).split(/[;{}]/).pop();
+        const after = code.slice(m.index, m.index + 1000).split(';')[0];
+        if (!(before + after).includes('CultureInvariant')) yield m;
       }
     },
   },

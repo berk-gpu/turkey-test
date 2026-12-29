@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { prepareLocale, probeRuntimes } from './locale.js';
-import { annotateRun, annotateScan, EXIT, formatRun, formatScan } from './output.js';
+import { annotateRun, annotateScan, defuse, EXIT, formatRun, formatScan } from './output.js';
 import { runTurkeyTest } from './run.js';
 import { scanPaths } from './scan.js';
 
@@ -59,8 +59,9 @@ async function run(argv) {
     reports: values.report,
     log: (line) => console.log(line),
   });
-  console.log(`\n${formatRun(result)}`);
-  if (process.env.GITHUB_ACTIONS === 'true') console.log(annotateRun(result).join('\n'));
+  const inGitHub = process.env.GITHUB_ACTIONS === 'true';
+  console.log(`\n${inGitHub ? defuse(formatRun(result)) : formatRun(result)}`);
+  if (inGitHub) console.log(annotateRun(result).join('\n'));
   return EXIT[result.verdict];
 }
 
@@ -73,7 +74,7 @@ function scan(argv) {
   const formats = {
     text: formatScan,
     json: (result) => JSON.stringify(result, null, 2),
-    github: (result) => [...annotateScan(result), formatScan(result)].join('\n'),
+    github: (result) => [...annotateScan(result), defuse(formatScan(result))].join('\n'),
   };
   if (!Object.hasOwn(formats, values.format)) throw new Error(`Unknown format "${values.format}". Use text, json or github.`);
   const result = scanPaths(positionals.length ? positionals : ['.'], values);
@@ -95,6 +96,10 @@ async function doctor() {
     locale.cleanup();
   }
 }
+
+// Exit normally on Ctrl-C so that the temporary locale folder is removed.
+process.once('SIGINT', () => process.exit(130));
+process.once('SIGTERM', () => process.exit(143));
 
 main(process.argv.slice(2)).then(
   (code) => {

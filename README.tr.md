@@ -4,7 +4,7 @@
 
 Türkçede iki ayrı i harfi var: `i / İ` ve `ı / I`. Bu yüzden dili Türkçe olan bir bilgisayarda birçok programlama dili `"TITLE"` metnini `"tıtle"` yapar; başlık arama, enum okuma veya giriş kontrolü bozulur. Geliştiricinin bilgisayarı ve CI İngilizce çalıştığı için hata orada görünmez.
 
-`turkey-test`, var olan testlerini önce İngilizce, sonra Türkçe ayarla çalıştırır ve farkı gösterir:
+`turkey-test`, var olan testlerini önce İngilizce, sonra Türkçe ayarla çalıştırır ve farkı gösterir. Yalnızca Türkçede bir hata çıkarsa, rastgele bozulan testleri elemek için İngilizceyi bir kez daha çalıştırır.
 
 ```console
 $ npx github:berk-gpu/turkey-test run --report '**/surefire-reports/*.xml' -- mvn test

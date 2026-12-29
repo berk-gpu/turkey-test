@@ -6,7 +6,7 @@ branding:
   color: red
 inputs:
   run:
-    description: Test command. It runs twice, in US English and then in Turkish. Leave empty to only scan.
+    description: Test command. It runs in US English, then in Turkish, and once more in English to confirm a failure. Leave empty to only scan.
     required: false
   report:
     description: Glob(s) for JUnit XML or .trx reports, one per line. Lets the action name the exact tests that differ.

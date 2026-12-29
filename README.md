@@ -7,7 +7,7 @@
 
 Turkish has two letters i: dotted `i / İ` and dotless `ı / I`. On a computer set to Turkish, many languages therefore turn `"TITLE"` into `"tıtle"`, and your header lookup, enum parser or login check breaks. It works on your machine and in CI, because both run in English.
 
-`turkey-test` runs your existing tests twice, in US English and then in Turkish, and shows what differs:
+`turkey-test` runs your existing tests twice, in US English and then in Turkish, and shows what differs. If something fails only in Turkish, it runs English once more to rule out flaky tests.
 
 ```console
 $ npx github:berk-gpu/turkey-test run --report '**/surefire-reports/*.xml' -- mvn test
@@ -32,7 +32,7 @@ Set up your language and dependencies first, as you would for a normal test job.
 
 | Input | Meaning | Default |
 | --- | --- | --- |
-| `run` | Test command, run once per locale | |
+| `run` | Test command; runs twice, and a third time to confirm a failure | |
 | `report` | JUnit XML or `.trx` globs, one per line; names the exact tests | |
 | `scan` | Static scan: `warn`, `fail` or `off` | `warn` |
 | `paths`, `exclude` | What to scan, one per line | working directory |
@@ -89,7 +89,6 @@ A locale test can easily pass without testing anything, so `turkey-test` reports
 
 - Linux is the main target. On Windows only Java can be switched. Alpine Linux (musl) has no Turkish locale for shell tools and C.
 - It can only find what your tests exercise. The scan helps with the rest, but it works on text, not types: some findings are harmless, and it can miss code.
-- A test that fails at random may be reported as Turkish-only. Run it again if you doubt it.
 
 To silence a harmless finding, put `turkey-test-ignore` in a comment on the same line or the line above.
 

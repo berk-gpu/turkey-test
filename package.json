@@ -8,7 +8,7 @@
   "files": ["src", "README.md", "README.tr.md", "LICENSE"],
   "engines": { "node": ">=20" },
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "test": "cd test && node --test",
     "scan": "node src/cli.js scan ."
   },
   "keywords": ["turkish", "turkish-i", "turkey-test", "locale", "i18n", "tolowercase", "testing", "linter", "github-actions"],

@@ -5,7 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { cacheSign, decide } from '../src/run.js';
+import { defuse } from '../src/output.js';
+import { cacheSign, decide, recheck } from '../src/run.js';
 
 const suite = (tests) => new Map(Object.entries(tests).map(([name, failed]) => [name, { failed }]));
 const verdict = (a, b) => decide(a, b).verdict;
@@ -46,6 +47,19 @@ test('recognises cached test runs', () => {
   }
 });
 
+test('does not blame Turkish for failures that English repeats', () => {
+  const fail = { verdict: 'fail', reason: '', failures: [{ name: 'a' }, { name: 'b' }] };
+  assert.equal(recheck(fail, { code: 0, tests: suite({ a: false, b: false }) }).failures.length, 2);
+  assert.deepEqual(recheck(fail, { code: 1, tests: suite({ a: true, b: false }) }).failures.map((f) => f.name), ['b']);
+  assert.equal(recheck(fail, { code: 1, tests: suite({ a: true, b: true }) }).verdict, 'inconclusive');
+  assert.equal(recheck({ ...fail, failures: [] }, { code: 1 }).verdict, 'inconclusive');
+  assert.equal(recheck({ ...fail, failures: [] }, { code: 0 }).verdict, 'fail');
+});
+
+test('untrusted output cannot issue workflow commands', () => {
+  assert.doesNotMatch(defuse('ok\n  ::stop-commands::x\n##[error]y'), /^\s*::|##\[/m);
+});
+
 const src = (name) => fileURLToPath(new URL(`../src/${name}`, import.meta.url));
 const cli = (...args) => spawnSync(process.execPath, [src('cli.js'), ...args], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } });
 
@@ -79,6 +93,13 @@ process.exit(bad ? 1 : 0);`);
   const result = spawnSync(process.execPath, [src('cli.js'), 'run', '--report', 'r.xml', '--', process.execPath, script], { cwd, encoding: 'utf8' });
   assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.match(result.stdout, /- Search\.ignores case\s+no match/);
+});
+
+test('end to end: a command that breaks on its second run is not a Turkish bug', () => {
+  const marker = path.join(mkdtempSync(path.join(os.tmpdir(), 'twice-')), 'marker');
+  const result = cli('run', '--', process.execPath, '-e', `require('fs').mkdirSync(${JSON.stringify(marker)})`);
+  assert.equal(result.status, 2, result.stdout + result.stderr);
+  assert.match(result.stdout, /not about Turkish|no runtime on this machine/);
 });
 
 test('bad usage exits with 2', () => {

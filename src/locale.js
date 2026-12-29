@@ -37,13 +37,17 @@ export async function prepareLocale(env = process.env) {
     return result;
   }
 
+  const cleanup = () => {
+    if (localeDirectory) rmSync(localeDirectory, { recursive: true, force: true });
+    process.off('exit', cleanup);
+  };
+  process.on('exit', cleanup);
+
   return {
     native,
     baseline: environment('baseline'),
     turkish: environment('turkish'),
-    cleanup() {
-      if (localeDirectory) rmSync(localeDirectory, { recursive: true, force: true });
-    },
+    cleanup,
   };
 }
 

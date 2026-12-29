@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { prepareLocale, probeRuntimes } from './locale.js';
 import { snapshotReports } from './reports.js';
 
@@ -28,7 +28,10 @@ export async function runTurkeyTest({ command, reports = [], cwd = process.cwd()
     };
     const baseline = await execute('baseline', 'Run 1 of 2: US English');
     const turkish = await execute('turkish', 'Run 2 of 2: Turkish');
-    const result = decide(baseline, turkish);
+    let result = decide(baseline, turkish);
+    if (result.verdict === 'fail') {
+      result = recheck(result, await execute('baseline', 'Run 3: US English again, to rule out tests that fail at random or on every second run'));
+    }
     if (result.verdict === 'pass' && runtimes.length && !active.length) {
       Object.assign(result, { verdict: 'inconclusive', reason: 'no runtime on this machine switched to Turkish. Run "turkey-test doctor" for details.' });
     }
@@ -75,6 +78,22 @@ export function decide(baseline, turkish) {
   return { verdict: 'pass', reason: 'the command passes under both locales.', failures: [] };
 }
 
+// A Turkish-only failure must not also happen when English simply runs again.
+export function recheck(result, again) {
+  if (again.cached || (again.tests && !again.tests.size && again.code === 0)) return result;
+  if (result.failures.length && again.tests?.size) {
+    const failures = result.failures.filter(({ name }) => !again.tests.get(name)?.failed);
+    const dropped = result.failures.length - failures.length;
+    if (!dropped) return result;
+    if (failures.length) {
+      return { ...result, failures, reason: `${count(failures.length, 'test fails', 'tests fail')} only under the Turkish locale (${dropped} more failed in English too when run again).` };
+    }
+  } else if (again.code === 0) {
+    return result;
+  }
+  return { verdict: 'inconclusive', reason: 'the failure also happens when the command runs a second time in US English, so it is not about Turkish. The tests may be flaky or leave files behind.', failures: [] };
+}
+
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 // `command` is either a shell command line (string) or an argument list.
@@ -88,7 +107,8 @@ function execCommand(command, { cwd, env, output }) {
     } else if (Array.isArray(command)) {
       child = spawn(command[0], command.slice(1), options);
     } else {
-      child = spawn('sh', ['-ec', command], options);
+      const bash = spawnSync('bash', ['-c', ':'], { stdio: 'ignore' }).status === 0;
+      child = bash ? spawn('bash', ['-eo', 'pipefail', '-c', command], options) : spawn('sh', ['-ec', command], options);
     }
 
     let cached;

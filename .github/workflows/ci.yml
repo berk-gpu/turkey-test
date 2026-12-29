@@ -38,7 +38,7 @@ jobs:
             run: dotnet test --logger trx
             report: '**/*.trx'
           - example: node
-            run: node --test --test-reporter=junit --test-reporter-destination=report.xml
+            run: node --test --test-reporter=junit --test-reporter-destination=report.xml search.mjs
             report: report.xml
           - example: shell
             run: ./test.sh

@@ -34,6 +34,9 @@ const cases = [
   ['javascript', 'const r = /["\'`]/; X()', false],
   ['javascript', 'const n = a / b; X(); c / d', false],
   ['javascript', 'const r = /[/"]X()/', true],
+  ['javascript', '<b>hi</b>; X()', false],
+  ['javascript', '<Row {...props} />; X()', false],
+  ["javascript", "<p>Don't</p>\nX()", false],
 ];
 for (const [language, source, expected] of cases) {
   test(`${language}: ${expected ? 'hides' : 'keeps'} X() in ${JSON.stringify(source)}`, () => assert.equal(hidden(source, language), expected));

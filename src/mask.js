@@ -14,7 +14,7 @@ const STYLES = {
   javascript: { quotes: ['"', "'", '`'], interpolate: { '`': '${' }, regex: true },
 };
 
-const REGEX_MAY_FOLLOW = /(?:^|[=(,:;!&|?{}[+\-*%~^<>]|\b(?:return|typeof|case|in|of|do|else|void|throw|new|delete|await|yield))$/;
+const REGEX_MAY_FOLLOW = /(?:^|[=(,:;!&|?{}[+\-*%~^>]|\b(?:return|typeof|case|in|of|do|else|void|throw|new|delete|await|yield))$/;
 
 export function mask(source, language) {
   const style = STYLES[language];
@@ -77,6 +77,7 @@ export function mask(source, language) {
   }
 
   function regexAllowed() {
+    if (source[i + 1] === '>') return false; // JSX: <br />
     let k = i - 1;
     while (k >= 0 && /\s/.test(source[k])) k--;
     return REGEX_MAY_FOLLOW.test(source.slice(Math.max(0, k - 10), k + 1));
@@ -181,13 +182,17 @@ export function mask(source, language) {
   return out.join('');
 }
 
+const MAX_CALL = 5000;
+
 // Returns the text between a "(" at `open` and its matching ")", plus the
-// top-level arguments. Expects masked text. Returns null when unbalanced.
+// top-level arguments. Expects masked text. Returns null when unbalanced or
+// absurdly long, which keeps broken files from taking quadratic time.
 export function callArguments(masked, open) {
   const args = [];
   let depth = 0;
   let start = open + 1;
-  for (let k = open; k < masked.length; k++) {
+  const limit = Math.min(masked.length, open + MAX_CALL);
+  for (let k = open; k < limit; k++) {
     const c = masked[k];
     if (c === '(' || c === '[' || c === '{') depth++;
     else if (c === ')' || c === ']' || c === '}') {

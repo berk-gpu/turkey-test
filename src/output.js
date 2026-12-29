@@ -17,6 +17,10 @@ export function formatScan({ scanned, findings }) {
   return lines.join('\n');
 }
 
+// Source lines and test messages are untrusted. Without this, a line starting
+// with "::" would be run as a workflow command.
+export const defuse = (s) => s.replace(/^(\s*):(?=:)/gm, '$1:\u200b').replaceAll('##[', '##\u200b[');
+
 const escapeData = (s) => String(s).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
 const escapeProperty = (s) => escapeData(s).replace(/:/g, '%3A').replace(/,/g, '%2C');
 

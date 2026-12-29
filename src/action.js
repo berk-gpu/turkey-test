@@ -1,5 +1,5 @@
 import { appendFileSync } from 'node:fs';
-import { annotateRun, annotateScan, annotation, formatRun, formatScan, summarise } from './output.js';
+import { annotateRun, annotateScan, annotation, defuse, formatRun, formatScan, summarise } from './output.js';
 import { runTurkeyTest } from './run.js';
 import { scanPaths } from './scan.js';
 
@@ -29,13 +29,13 @@ async function main() {
     const paths = list('paths');
     scan = scanPaths(paths.length ? paths : [cwd], { exclude: list('exclude'), numbers });
     console.log(annotateScan(scan, scanInput === 'fail' ? 'error' : 'warning').join('\n'));
-    console.log(`::group::Scan: ${scan.findings.length} possible problems\n${formatScan(scan)}\n::endgroup::`);
+    console.log(`::group::Scan: ${scan.findings.length} possible problems\n${defuse(formatScan(scan))}\n::endgroup::`);
     failed ||= scanInput === 'fail' && scan.findings.length > 0;
   }
 
   if (command) {
     run = await runTurkeyTest({ command, reports: list('report'), cwd, log: (line) => console.log(line) });
-    console.log(`\n${formatRun(run)}`);
+    console.log(`\n${defuse(formatRun(run))}`);
     console.log(annotateRun(run).join('\n'));
     failed ||= run.verdict !== 'pass';
   }
@@ -46,6 +46,9 @@ async function main() {
   }
   process.exitCode = failed ? 1 : 0;
 }
+
+process.once('SIGINT', () => process.exit(130));
+process.once('SIGTERM', () => process.exit(143));
 
 main().catch((error) => {
   console.log(annotation('error', `Turkey test: ${error.message}`));
