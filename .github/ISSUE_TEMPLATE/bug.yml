@@ -1,0 +1,16 @@
+name: False alarm or missed bug
+description: turkey-test reported something harmless, missed a real problem, or crashed.
+body:
+  - type: textarea
+    attributes:
+      label: Smallest code or command that shows it
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What did you expect, and what happened?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Output of "turkey-test doctor", and your operating system

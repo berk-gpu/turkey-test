@@ -1,0 +1,38 @@
+name: Turkey Test
+description: Find bugs that only appear on Turkish computers by running your tests under a Turkish locale.
+author: berk-gpu
+branding:
+  icon: globe
+  color: red
+inputs:
+  run:
+    description: Test command. It runs twice, in US English and then in Turkish. Leave empty to only scan.
+    required: false
+  report:
+    description: Glob(s) for JUnit XML or .trx reports, one per line. Lets the action name the exact tests that differ.
+    required: false
+  scan:
+    description: 'Static scan for unsafe case conversions: warn, fail or off.'
+    required: false
+    default: warn
+  paths:
+    description: Paths to scan, one per line. Defaults to the working directory.
+    required: false
+  exclude:
+    description: Globs to leave out of the scan, one per line.
+    required: false
+  numbers:
+    description: Also report decimal comma problems (true or false).
+    required: false
+    default: 'false'
+  working-directory:
+    description: Directory to run the command in.
+    required: false
+outputs:
+  verdict:
+    description: pass, fail, inconclusive or skipped
+  findings:
+    description: Number of scan findings
+runs:
+  using: node24
+  main: src/action.js

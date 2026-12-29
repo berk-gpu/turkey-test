@@ -1,0 +1,12 @@
+name: New language or test tool
+description: Ask for support, or share a measurement.
+body:
+  - type: input
+    attributes:
+      label: Language or tool
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What differs between English and Turkish?
+      description: A short snippet with both outputs is ideal.

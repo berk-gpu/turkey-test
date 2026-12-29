@@ -1,0 +1,19 @@
+{
+  "name": "turkey-test",
+  "version": "0.1.0",
+  "description": "Find the bugs that only appear on Turkish computers: run your test suite under a Turkish locale and scan for unsafe case conversions.",
+  "type": "module",
+  "bin": { "turkey-test": "src/cli.js" },
+  "exports": { ".": "./src/index.js" },
+  "files": ["src", "README.md", "README.tr.md", "LICENSE"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "scan": "node src/cli.js scan ."
+  },
+  "keywords": ["turkish", "turkish-i", "turkey-test", "locale", "i18n", "tolowercase", "testing", "linter", "github-actions"],
+  "repository": { "type": "git", "url": "git+https://github.com/berk-gpu/turkey-test.git" },
+  "bugs": "https://github.com/berk-gpu/turkey-test/issues",
+  "homepage": "https://github.com/berk-gpu/turkey-test#readme",
+  "license": "MIT"
+}

@@ -1,0 +1,11 @@
+plugins { id 'java' }
+
+repositories { mavenCentral() }
+
+dependencies { testImplementation 'junit:junit:4.13.2' }
+
+// Same sources as the Maven example.
+sourceSets {
+    main.java.srcDir '../maven/src/main/java'
+    test.java.srcDir '../maven/src/test/java'
+}
