@@ -19,7 +19,7 @@ Bağımlılığı yoktur, kodunu değiştirmez, yönetici yetkisi istemez.
 ## GitHub Action
 
 ```yaml
-- uses: berk-gpu/turkey-test@v0
+- uses: berk-gpu/turkey-test@main
   with:
     run: mvn -B test
     report: '**/surefire-reports/*.xml'
